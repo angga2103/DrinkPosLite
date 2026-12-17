@@ -9,7 +9,7 @@
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
 
     <application
-        android:label="DrinkPOS Lite"
+        android:label="DrinkCafe"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

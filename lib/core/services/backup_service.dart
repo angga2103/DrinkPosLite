@@ -87,8 +87,8 @@ class BackupService {
   static Future<void> shareBackupFile(String filePath, String fileName) async {
     await Share.shareXFiles(
       [XFile(filePath, name: fileName)],
-      text: 'File Backup Database DrinkPOS Lite ($fileName)',
-      subject: 'Backup Database DrinkPOS Lite',
+      text: 'File Backup Database DrinkCafe ($fileName)',
+      subject: 'Backup Database DrinkCafe',
     );
   }
 

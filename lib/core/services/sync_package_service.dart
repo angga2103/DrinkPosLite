@@ -116,10 +116,10 @@ class SyncPackageService {
   static Future<void> sharePackageToWhatsApp() async {
     final file = await createPackageFile();
     final fileName = file.path.split(Platform.pathSeparator).last;
-    const shareText = 'Halo tim kasir DrinkPOS Lite,\n\n'
+    const shareText = 'Halo tim kasir DrinkCafe,\n\n'
         'Berikut berkas pembaruan resep racikan, menu produk, dan stok bahan baku terbaru dari Owner.\n\n'
         'Cara update di HP kasir:\n'
-        '1. Klik file lampiran ini (.dpos) di WhatsApp dan pilih "DrinkPOS Lite"\n'
+        '1. Klik file lampiran ini (.dpos) di WhatsApp dan pilih "DrinkCafe"\n'
         '2. Atau buka menu Stok / Pengaturan -> "Impor Paket Update"\n'
         '3. Klik "Terapkan Sekarang".\n\n'
         'Pembaruan otomatis selesai dalam hitungan detik tanpa menghapus histori penjualan Anda!';
@@ -127,7 +127,7 @@ class SyncPackageService {
     await Share.shareXFiles(
       [XFile(file.path, mimeType: 'application/octet-stream', name: fileName)],
       text: shareText,
-      subject: 'Paket Update Resep & Stok DrinkPOS Lite',
+      subject: 'Paket Update Resep & Stok DrinkCafe',
     );
   }
 

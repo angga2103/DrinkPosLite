@@ -113,7 +113,7 @@ class ReportRepository {
 
     // Store Name
     final storeRes = await db.query('stores', limit: 1);
-    final storeName = storeRes.isNotEmpty ? storeRes.first['name'] as String : 'DrinkPOS Lite';
+    final storeName = storeRes.isNotEmpty ? storeRes.first['name'] as String : 'DrinkCafe';
 
     // Transactions aggregation
     final trxSummary = await db.rawQuery('''

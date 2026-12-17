@@ -166,7 +166,7 @@ class AttendancePhotoService {
     }
 
     buffer.writeln('-----------------------------------');
-    buffer.writeln('🔒 _Foto selfie ter-watermark otomatis terlampir langsung dari aplikasi DrinkPOS Lite._');
+    buffer.writeln('🔒 _Foto selfie ter-watermark otomatis terlampir langsung dari aplikasi DrinkCafe._');
 
     await Share.shareXFiles(
       [XFile(photoFile.path, mimeType: 'image/jpeg', name: p.basename(photoFile.path))],

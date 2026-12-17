@@ -5,6 +5,7 @@ import 'package:drinkpos_lite/core/constants/app_constants.dart';
 import 'package:drinkpos_lite/data/models/product_model.dart';
 import 'package:drinkpos_lite/presentation/screens/modifiers/modifier_management_screen.dart';
 import 'package:drinkpos_lite/presentation/screens/pos/order_item_dialog.dart';
+import 'package:drinkpos_lite/presentation/screens/settings/about_screen.dart';
 import 'package:drinkpos_lite/presentation/screens/settings/printer_settings_screen.dart';
 import 'package:drinkpos_lite/presentation/widgets/custom_button.dart';
 import 'package:drinkpos_lite/presentation/widgets/metric_card.dart';
@@ -38,7 +39,7 @@ void main() {
       ),
     );
 
-    expect(find.text('DrinkPOS Lite'), findsOneWidget);
+    expect(find.text('DrinkCafe'), findsOneWidget);
     expect(find.text(AppConstants.developedByText), findsOneWidget);
     expect(find.text('Contact: 081775700114'), findsOneWidget);
     expect(find.text('Mulai Jualan'), findsOneWidget);
@@ -98,5 +99,21 @@ void main() {
     expect(find.text('Regular (16oz)'), findsOneWidget);
     expect(find.text('Large (22oz)'), findsOneWidget);
     expect(find.textContaining('Tambah ke Keranjang'), findsOneWidget);
+  });
+
+  testWidgets('AboutScreen renders DrinkCafe developer info and e-wallet donation options', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AboutScreen(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('DrinkCafe'), findsOneWidget);
+    expect(find.text('Mas Angga / Mas Ansor'), findsOneWidget);
+    expect(find.text('081775700114'), findsWidgets);
+    expect(find.text('DANA'), findsOneWidget);
+    expect(find.text('GoPay'), findsOneWidget);
+    expect(find.text('ShopeePay'), findsOneWidget);
   });
 }

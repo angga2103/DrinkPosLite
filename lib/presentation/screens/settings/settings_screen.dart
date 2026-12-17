@@ -527,8 +527,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.info_outline, color: AppColors.primary),
-                    title: const Text('Tentang Aplikasi & Developer'),
-                    subtitle: const Text('Informasi versi, lisensi & kontak developer'),
+                    title: const Text('Info Developer & Donasi'),
+                    subtitle: const Text('Mas Angga / Mas Ansor • WA & E-Wallet Donasi'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () {
                       Navigator.of(context).push(
@@ -560,7 +560,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   InkWell(
                     onTap: () => DeviceService.openWhatsApp(
                       phone: AppConstants.developerContact,
-                      message: 'Halo Ansor.Studio, saya pengguna aplikasi DrinkPOS Lite.',
+                      message: 'Halo Mas Angga / Mas Ansor, saya pengguna aplikasi ${AppConstants.appName}.',
                     ),
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(

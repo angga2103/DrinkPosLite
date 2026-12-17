@@ -1,14 +1,16 @@
 class AppConstants {
-  static const String appName = 'DrinkPOS Lite';
-  static const String appVersion = '1.0.7';
-  static const String appBuild = '10';
+  static const String appName = 'DrinkCafe';
+  static const String appVersion = '1.0.8';
+  static const String appBuild = '11';
 
   // Developer Identity - MANDATORY
   static const String developerName = 'Ansor.Studio';
+  static const String developerDisplayName = 'Mas Angga / Mas Ansor';
   static const String developerContact = '081775700114';
   static const String developerWhatsAppUrl = 'https://wa.me/6281775700114';
   static const String developedByText = 'Developed by Ansor.Studio';
   static const String contactText = 'Contact: 081775700114';
+  static const String donationNumber = '081775700114';
 
   // User Roles
   static const String roleOwner = 'OWNER';

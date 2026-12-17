@@ -30,7 +30,7 @@ class PdfReportService {
                       report.storeName,
                       style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: PdfColors.teal800),
                     ),
-                    pw.Text('Aplikasi: DrinkPOS Lite', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
+                    pw.Text('Aplikasi: DrinkCafe', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
                     pw.Text(AppConstants.developedByText, style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
                   ],
                 ),
@@ -133,7 +133,7 @@ class PdfReportService {
             pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
-                pw.Text('DrinkPOS Lite | Aplikasi Kasir Minuman UMKM', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
+                pw.Text('DrinkCafe | Aplikasi Kasir Minuman UMKM', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
                 pw.Text('${AppConstants.developedByText} | ${AppConstants.contactText}', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
               ],
             ),

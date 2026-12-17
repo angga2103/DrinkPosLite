@@ -132,7 +132,7 @@ class ShareService {
       }
     }
     buffer.writeln('-----------------------------------');
-    buffer.writeln('Dikirim dari Aplikasi DrinkPOS Lite');
+    buffer.writeln('Dikirim dari Aplikasi DrinkCafe');
 
     await Share.share(
       buffer.toString(),
@@ -185,7 +185,7 @@ class ShareService {
     buffer.writeln('Mohon konfirmasi ketersediaan dan perkiraan jadwal pengiriman.');
     buffer.writeln('Terima kasih!');
     buffer.writeln('-----------------------------------');
-    buffer.writeln('Dibuat otomatis via DrinkPOS Lite');
+    buffer.writeln('Dibuat otomatis via DrinkCafe');
     buffer.writeln('${AppConstants.developedByText} (${AppConstants.contactText})');
 
     return buffer.toString();
