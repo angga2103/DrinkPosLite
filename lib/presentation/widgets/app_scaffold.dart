@@ -58,7 +58,7 @@ class AppScaffold extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(title, overflow: TextOverflow.ellipsis),
         actions: [
           // Shift status indicator
           Padding(

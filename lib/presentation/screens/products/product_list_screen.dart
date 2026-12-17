@@ -187,18 +187,19 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                   ),
                                   const SizedBox(height: 4),
-                                  Row(
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
                                     children: [
                                       Text(
                                         'Harga: ${CurrencyFormatter.format(price)}',
                                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
                                       ),
-                                      const SizedBox(width: 8),
                                       Text(
                                         'HPP: ${CurrencyFormatter.format(cogs)}',
                                         style: const TextStyle(fontSize: 11, color: AppColors.secondary),
                                       ),
-                                      const SizedBox(width: 6),
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(

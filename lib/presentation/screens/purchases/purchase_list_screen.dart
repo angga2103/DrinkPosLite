@@ -76,10 +76,14 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  p.purchaseNumber,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primary),
+                                Expanded(
+                                  child: Text(
+                                    p.purchaseNumber,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primary),
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   p.purchaseDate,
                                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
@@ -99,10 +103,14 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      '${item.ingredientName ?? "Bahan"} (${item.quantity.toStringAsFixed(0)} ${item.unit})',
-                                      style: const TextStyle(fontSize: 13),
+                                    Expanded(
+                                      child: Text(
+                                        '${item.ingredientName ?? "Bahan"} (${item.quantity.toStringAsFixed(0)} ${item.unit})',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
                                     ),
+                                    const SizedBox(width: 8),
                                     Text(
                                       CurrencyFormatter.format(item.totalPrice),
                                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),

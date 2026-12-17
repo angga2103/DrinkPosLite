@@ -192,7 +192,14 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 12, fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+          Expanded(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+            ),
+          ),
+          const SizedBox(width: 8),
           Text(
             value,
             style: TextStyle(
@@ -346,7 +353,14 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Kasir: ${s.userName}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                    Expanded(
+                                      child: Text(
+                                        'Kasir: ${s.userName}',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                       decoration: BoxDecoration(
@@ -379,7 +393,10 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text('Penjualan Tunai: ${CurrencyFormatter.format(s.totalCashSales)}', style: const TextStyle(fontSize: 12)),
+                                    Expanded(
+                                      child: Text('Penjualan Tunai: ${CurrencyFormatter.format(s.totalCashSales)}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                                    ),
+                                    const SizedBox(width: 8),
                                     Text('QRIS: ${CurrencyFormatter.format(s.totalQrisSales)}', style: const TextStyle(fontSize: 12)),
                                   ],
                                 ),
@@ -388,7 +405,10 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text('Kas Fisik: ${CurrencyFormatter.format(s.actualCash)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                      Expanded(
+                                        child: Text('Kas Fisik: ${CurrencyFormatter.format(s.actualCash)}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                      ),
+                                      const SizedBox(width: 8),
                                       Text(
                                         'Selisih: ${diff >= 0 ? "+" : ""}${CurrencyFormatter.format(diff)}',
                                         style: TextStyle(
@@ -426,7 +446,14 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: TextStyle(fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+              Expanded(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+                ),
+              ),
+              const SizedBox(width: 8),
               Text(
                 value,
                 style: TextStyle(

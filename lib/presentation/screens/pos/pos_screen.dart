@@ -668,9 +668,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                           children: [
                             Row(
                               children: [
-                                Text(
-                                  '${cart.totalItemCount} Item dalam Keranjang',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                                Flexible(
+                                  child: Text(
+                                    '${cart.totalItemCount} Item dalam Keranjang',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                                  ),
                                 ),
                                 const Icon(Icons.keyboard_arrow_up, size: 16, color: AppColors.textSecondary),
                               ],
@@ -687,11 +690,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     // Hold Order Button
                     OutlinedButton.icon(
                       icon: const Icon(Icons.pause, size: 16),
-                      label: const Text('Tahan'),
+                      label: const Text('Tahan', style: TextStyle(fontSize: 12)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.secondary,
                         side: const BorderSide(color: AppColors.secondary),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: () {
@@ -711,11 +714,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
                     // Cek Pesanan & Bayar Button (Skema A)
                     ElevatedButton.icon(
-                      icon: const Icon(Icons.receipt_long, size: 18),
-                      label: const Text('Cek Pesanan & Bayar'),
+                      icon: const Icon(Icons.receipt_long, size: 17),
+                      label: const Text('Cek & Bayar', style: TextStyle(fontSize: 13)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: _showCartBottomSheet,
@@ -790,9 +793,12 @@ class _CartBottomSheetContent extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Keranjang Belanja (${cart.totalItemCount} Cup)',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'Keranjang (${cart.totalItemCount} Cup)',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
               ),
               Row(
                 children: [

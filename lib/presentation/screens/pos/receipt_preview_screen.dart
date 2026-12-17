@@ -172,10 +172,14 @@ class _ReceiptPreviewScreenState extends ConsumerState<ReceiptPreviewScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'No: ${transaction.transactionNumber}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      Expanded(
+                        child: Text(
+                          'No: ${transaction.transactionNumber}',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         DateFormatter.formatDateTime(DateTime.tryParse(transaction.createdAt)),
                         style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
@@ -186,10 +190,14 @@ class _ReceiptPreviewScreenState extends ConsumerState<ReceiptPreviewScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Kasir: ${transaction.cashierName}',
-                        style: const TextStyle(fontSize: 12),
+                      Expanded(
+                        child: Text(
+                          'Kasir: ${transaction.cashierName}',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12),
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         'Metode: ${transaction.paymentMethod}',
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
@@ -203,9 +211,17 @@ class _ReceiptPreviewScreenState extends ConsumerState<ReceiptPreviewScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Pelanggan: ${transaction.customerName}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                        if (transaction.currentStamps > 0)
+                        Expanded(
+                          child: Text(
+                            'Pelanggan: ${transaction.customerName}',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        if (transaction.currentStamps > 0) ...[
+                          const SizedBox(width: 8),
                           Text('Stamp: ${transaction.currentStamps % 10}/10 ⭐', style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.bold)),
+                        ],
                       ],
                     ),
                   ],
@@ -414,14 +430,18 @@ class _ReceiptPreviewScreenState extends ConsumerState<ReceiptPreviewScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              color: isDiscount ? AppColors.danger : AppColors.textPrimary,
+          Expanded(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                color: isDiscount ? AppColors.danger : AppColors.textPrimary,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Text(
             value,
             style: TextStyle(

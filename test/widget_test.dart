@@ -67,7 +67,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Pengaturan Dual Printer Thermal'), findsOneWidget);
+    expect(find.text('Printer Thermal'), findsOneWidget);
     expect(find.text('1. Printer Kasir (Struk Konsumen)'), findsOneWidget);
     expect(find.text('2. Printer Dapur / Barista (Tiket Pesanan)'), findsOneWidget);
     expect(find.text('Aktifkan Printer Dapur Terpisah'), findsOneWidget);

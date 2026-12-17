@@ -744,6 +744,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        const SizedBox(width: 8),
         Flexible(
           child: Text(
             value,

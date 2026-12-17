@@ -71,7 +71,14 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total Pengeluaran Tercatat:', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    const Expanded(
+                      child: Text(
+                        'Total Pengeluaran Tercatat:',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Text(
                       CurrencyFormatter.format(_totalExpenses),
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.danger),
@@ -145,7 +152,14 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                               title: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(exp.categoryName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                  Expanded(
+                                    child: Text(
+                                      exp.categoryName,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
                                   Text(
                                     CurrencyFormatter.format(exp.amount),
                                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.danger),

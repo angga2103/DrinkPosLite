@@ -321,10 +321,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      r.periodTitle,
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                    Expanded(
+                                      child: Text(
+                                        r.periodTitle,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      ),
                                     ),
+                                    const SizedBox(width: 8),
                                     Text(
                                       '${DateFormatter.formatDateShort(r.startDate)} - ${DateFormatter.formatDateShort(r.endDate)}',
                                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),

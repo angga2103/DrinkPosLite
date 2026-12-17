@@ -353,10 +353,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ] else ...[
                         if (canEditStore)
-                          OutlinedButton.icon(
-                            icon: const Icon(Icons.add_photo_alternate_outlined),
-                            label: const Text('Pilih Gambar Logo Toko'),
-                            onPressed: _pickLogo,
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              icon: const Icon(Icons.add_photo_alternate_outlined),
+                              label: const Text('Pilih Gambar Logo Toko'),
+                              onPressed: _pickLogo,
+                            ),
                           )
                         else
                           const Text('Belum ada logo toko yang diatur.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),

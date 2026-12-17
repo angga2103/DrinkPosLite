@@ -82,11 +82,11 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
             tooltip: 'Kembali ke Dashboard',
             onPressed: () => _returnToDashboard(context),
           ),
-          title: const Text('Pengaturan Dual Printer Thermal'),
+          title: const Text('Printer Thermal', overflow: TextOverflow.ellipsis),
           actions: [
-            TextButton.icon(
-              icon: const Icon(Icons.dashboard_outlined, size: 16),
-              label: const Text('Dashboard'),
+            IconButton(
+              icon: const Icon(Icons.dashboard_outlined),
+              tooltip: 'Kembali ke Dashboard',
               onPressed: () => _returnToDashboard(context),
             ),
             IconButton(
@@ -411,7 +411,13 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Daftar Perangkat Bluetooth HP', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  const Expanded(
+                    child: Text(
+                      'Daftar Perangkat Bluetooth HP',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                  ),
                   if (printerState.isScanning)
                     const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                 ],
@@ -524,7 +530,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                                         );
                                       }
                                     },
-                                    child: const Text('Set sbg Kasir', style: TextStyle(fontSize: 11)),
+                                    child: const Text('Set Kasir', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11)),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -544,7 +550,7 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
                                         );
                                       }
                                     },
-                                    child: const Text('Set sbg Dapur', style: TextStyle(fontSize: 11)),
+                                    child: const Text('Set Dapur', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11)),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
