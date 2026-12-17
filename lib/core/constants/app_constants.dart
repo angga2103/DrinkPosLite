@@ -1,7 +1,7 @@
 class AppConstants {
   static const String appName = 'DrinkCafe';
-  static const String appVersion = '1.0.9';
-  static const String appBuild = '12';
+  static const String appVersion = '1.0.10';
+  static const String appBuild = '13';
 
   // Developer Identity - MANDATORY
   static const String developerName = 'Ansor.Studio';

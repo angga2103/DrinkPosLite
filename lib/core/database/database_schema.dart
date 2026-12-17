@@ -343,13 +343,33 @@ class DatabaseSchema {
     CREATE TABLE IF NOT EXISTS promotions (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
-      promo_type TEXT NOT NULL, -- NOMINAL, PERCENTAGE
-      discount_value REAL NOT NULL,
+      promo_type TEXT NOT NULL, -- NOMINAL, PERCENTAGE, BUY_X_GET_Y
+      discount_value REAL NOT NULL DEFAULT 0,
       min_purchase REAL DEFAULT 0,
       start_date TEXT,
       end_date TEXT,
       is_active INTEGER DEFAULT 1,
+      target_product_id TEXT,
+      target_product_name TEXT,
+      required_count INTEGER DEFAULT 0,
+      reward_product_id TEXT,
+      reward_product_name TEXT,
       created_at TEXT NOT NULL
+    );
+    ''',
+
+    // 20b. Customer Promo Progress (Buy X Get Y Tracking)
+    '''
+    CREATE TABLE IF NOT EXISTS customer_promo_progress (
+      id TEXT PRIMARY KEY,
+      customer_id TEXT NOT NULL,
+      promo_id TEXT NOT NULL,
+      purchase_count INTEGER DEFAULT 0,
+      claimed_count INTEGER DEFAULT 0,
+      updated_at TEXT NOT NULL,
+      UNIQUE (customer_id, promo_id),
+      FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+      FOREIGN KEY (promo_id) REFERENCES promotions (id) ON DELETE CASCADE
     );
     ''',
 

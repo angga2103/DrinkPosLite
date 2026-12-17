@@ -17,6 +17,7 @@ import 'package:drinkpos_lite/data/models/customer_model.dart';
 import 'package:drinkpos_lite/data/models/expense_model.dart';
 import 'package:drinkpos_lite/data/models/ingredient_model.dart';
 import 'package:drinkpos_lite/data/models/product_model.dart';
+import 'package:drinkpos_lite/data/models/promotion_model.dart';
 import 'package:drinkpos_lite/data/models/purchase_model.dart';
 import 'package:drinkpos_lite/data/models/recipe_model.dart';
 import 'package:drinkpos_lite/data/models/salary_model.dart';
@@ -1262,6 +1263,94 @@ void main() {
       expect(state.totalItemCount, 5); // 3 + 2 = 5 Cup
       expect(state.subtotal, (3 * 15000) + (2 * 18000)); // 45.000 + 36.000 = 81.000
       expect(state.finalTotal, 81000);
+    });
+
+    // 33. Manajemen Promo & Skema Beli X Gratis Y Pelanggan Terdaftar
+    test('33. Manajemen promo CRUD dan skema Beli X Gratis Y otomatis terhitung untuk pelanggan terdaftar', () async {
+      final prods = await productRepo.getProducts();
+      final targetProd = prods.first;
+      final rewardProd = prods.last;
+
+      // 1. Buat promo BUY_X_GET_Y (beli 3x produk target gratis 1x produk hadiah)
+      final promo = PromotionModel(
+        id: 'promo_b3g1',
+        name: 'Beli 3 Gratis 1 Spesial',
+        promoType: 'BUY_X_GET_Y',
+        isActive: true,
+        targetProductId: targetProd.id,
+        targetProductName: targetProd.name,
+        requiredCount: 3,
+        rewardProductId: rewardProd.id,
+        rewardProductName: rewardProd.name,
+      );
+      await posRepo.createPromotion(promo);
+
+      final allPromos = await posRepo.getAllPromotions();
+      expect(allPromos.any((p) => p.id == 'promo_b3g1'), true);
+
+      // 2. Daftarkan pelanggan baru
+      final custRepo = CustomerRepository(appDb);
+      final cust = await custRepo.saveCustomer(name: 'Budi Promo', phone: '081234567899');
+      final activeShift = await shiftRepo.getCurrentOpenShift();
+
+      // 3. Transaksi 3x produk target atas nama pelanggan terdaftar
+      await posRepo.createTransaction(
+        cashierId: 'usr_cashier',
+        cashierName: 'Siti',
+        shiftId: activeShift!.id,
+        customerId: cust.id,
+        customerName: cust.name,
+        items: [
+          TransactionItemModel(
+            id: 'ti_b3_1',
+            transactionId: '',
+            productId: targetProd.id,
+            productName: targetProd.name,
+            quantity: 3,
+            unitPrice: 15000,
+            subtotal: 45000,
+          ),
+        ],
+        totalAmount: 45000,
+        finalAmount: 45000,
+        paymentMethod: 'TUNAI',
+      );
+
+      // 4. Cek kelayakan reward otomatis muncul!
+      var eligibles = await posRepo.getEligibleCustomerRewards(cust.id);
+      expect(eligibles.length, 1);
+      expect(eligibles.first.purchaseCount, 3);
+      expect(eligibles.first.isEligible, true);
+
+      // 5. Klaim hadiah gratis (unitPrice = 0)
+      await posRepo.createTransaction(
+        cashierId: 'usr_cashier',
+        cashierName: 'Siti',
+        shiftId: activeShift.id,
+        customerId: cust.id,
+        customerName: cust.name,
+        items: [
+          TransactionItemModel(
+            id: 'ti_reward_1',
+            transactionId: '',
+            productId: rewardProd.id,
+            productName: '${rewardProd.name} (GRATIS)',
+            quantity: 1,
+            unitPrice: 0,
+            subtotal: 0,
+            notes: 'Reward Promo: ${promo.name} [REWARD:${promo.id}]',
+          ),
+        ],
+        totalAmount: 0,
+        finalAmount: 0,
+        paymentMethod: 'TUNAI',
+      );
+
+      // 6. Setelah klaim, progress berkurang dan claimedCount bertambah
+      eligibles = await posRepo.getEligibleCustomerRewards(cust.id);
+      expect(eligibles.first.purchaseCount, 0);
+      expect(eligibles.first.claimedCount, 1);
+      expect(eligibles.first.isEligible, false);
     });
   });
 }

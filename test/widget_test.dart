@@ -5,6 +5,7 @@ import 'package:drinkpos_lite/core/constants/app_constants.dart';
 import 'package:drinkpos_lite/data/models/product_model.dart';
 import 'package:drinkpos_lite/presentation/screens/modifiers/modifier_management_screen.dart';
 import 'package:drinkpos_lite/presentation/screens/pos/order_item_dialog.dart';
+import 'package:drinkpos_lite/presentation/screens/products/promo_management_screen.dart';
 import 'package:drinkpos_lite/presentation/screens/settings/about_screen.dart';
 import 'package:drinkpos_lite/presentation/screens/settings/printer_settings_screen.dart';
 import 'package:drinkpos_lite/presentation/widgets/custom_button.dart';
@@ -115,5 +116,18 @@ void main() {
     expect(find.text('DANA'), findsOneWidget);
     expect(find.text('GoPay'), findsOneWidget);
     expect(find.text('ShopeePay'), findsOneWidget);
+  });
+
+  testWidgets('PromoManagementScreen compiles and renders properly', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: PromoManagementScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Manajemen Promo'), findsOneWidget);
+    expect(find.text('Tambah Promo'), findsOneWidget);
   });
 }

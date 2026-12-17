@@ -13,6 +13,7 @@ import '../screens/expenses/expense_list_screen.dart';
 import '../screens/inventory/inventory_screen.dart';
 import '../screens/pos/pos_screen.dart';
 import '../screens/products/product_list_screen.dart';
+import '../screens/products/promo_management_screen.dart';
 import '../screens/purchases/purchase_list_screen.dart';
 import '../screens/reports/reports_screen.dart';
 import '../screens/settings/about_screen.dart';
@@ -276,7 +277,7 @@ class AppScaffold extends ConsumerWidget {
                   if (showOperational) ...[
                     const SizedBox(height: 8),
                     _sectionLabel('OPERASIONAL & STOK'),
-                    if (user?.canAccess('products') ?? false)
+                    if (user?.canAccess('products') ?? false) ...[
                       _drawerItem(
                         context: context,
                         icon: Icons.local_cafe_rounded,
@@ -284,6 +285,14 @@ class AppScaffold extends ConsumerWidget {
                         route: '/products',
                         screen: const ProductListScreen(),
                       ),
+                      _drawerItem(
+                        context: context,
+                        icon: Icons.local_offer_rounded,
+                        title: 'Manajemen Promo',
+                        route: '/promos',
+                        screen: const PromoManagementScreen(),
+                      ),
+                    ],
                     if (user?.canAccess('inventory') ?? false)
                       _drawerItem(
                         context: context,

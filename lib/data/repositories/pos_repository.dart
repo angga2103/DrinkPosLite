@@ -10,11 +10,92 @@ class PosRepository {
   final AppDatabase _appDb;
   PosRepository([AppDatabase? appDb]) : _appDb = appDb ?? AppDatabase.instance;
 
-  // Active Promotions
+  // Promotions CRUD & Eligibility
+  Future<List<PromotionModel>> getAllPromotions() async {
+    final db = await _appDb.database;
+    final res = await db.query('promotions', orderBy: 'is_active DESC, created_at DESC');
+    return res.map((m) => PromotionModel.fromMap(m)).toList();
+  }
+
   Future<List<PromotionModel>> getActivePromotions() async {
     final db = await _appDb.database;
-    final res = await db.query('promotions', where: 'is_active = 1', orderBy: 'discount_value DESC');
+    final res = await db.query(
+      'promotions',
+      where: "is_active = 1 AND promo_type != 'BUY_X_GET_Y'",
+      orderBy: 'discount_value DESC',
+    );
     return res.map((m) => PromotionModel.fromMap(m)).toList();
+  }
+
+  Future<void> createPromotion(PromotionModel promo) async {
+    final db = await _appDb.database;
+    await db.insert('promotions', promo.toMap());
+  }
+
+  Future<void> updatePromotion(PromotionModel promo) async {
+    final db = await _appDb.database;
+    await db.update(
+      'promotions',
+      {
+        'name': promo.name,
+        'promo_type': promo.promoType,
+        'discount_value': promo.discountValue,
+        'min_purchase': promo.minPurchase,
+        'start_date': promo.startDate,
+        'end_date': promo.endDate,
+        'is_active': promo.isActive ? 1 : 0,
+        'target_product_id': promo.targetProductId,
+        'target_product_name': promo.targetProductName,
+        'required_count': promo.requiredCount,
+        'reward_product_id': promo.rewardProductId,
+        'reward_product_name': promo.rewardProductName,
+      },
+      where: 'id = ?',
+      whereArgs: [promo.id],
+    );
+  }
+
+  Future<void> togglePromotionActive(String promoId, bool isActive) async {
+    final db = await _appDb.database;
+    await db.update(
+      'promotions',
+      {'is_active': isActive ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [promoId],
+    );
+  }
+
+  Future<void> deletePromotion(String promoId) async {
+    final db = await _appDb.database;
+    await db.delete('promotions', where: 'id = ?', whereArgs: [promoId]);
+  }
+
+  Future<List<CustomerPromoEligibility>> getEligibleCustomerRewards(String customerId) async {
+    if (customerId.isEmpty || customerId == 'cust_default') return [];
+    final db = await _appDb.database;
+    final promoRows = await db.query(
+      'promotions',
+      where: "is_active = 1 AND promo_type = 'BUY_X_GET_Y'",
+    );
+    if (promoRows.isEmpty) return [];
+
+    final List<CustomerPromoEligibility> results = [];
+    for (final pRow in promoRows) {
+      final promo = PromotionModel.fromMap(pRow);
+      final progRows = await db.query(
+        'customer_promo_progress',
+        where: 'customer_id = ? AND promo_id = ?',
+        whereArgs: [customerId, promo.id],
+      );
+      final purchaseCount = progRows.isNotEmpty ? (progRows.first['purchase_count'] as num? ?? 0).toInt() : 0;
+      final claimedCount = progRows.isNotEmpty ? (progRows.first['claimed_count'] as num? ?? 0).toInt() : 0;
+      results.add(CustomerPromoEligibility(
+        promo: promo,
+        purchaseCount: purchaseCount,
+        claimedCount: claimedCount,
+      ));
+    }
+    return results;
   }
 
   // Create Transaction (Atomic)
@@ -286,6 +367,69 @@ class PosRepository {
             where: 'id = ?',
             whereArgs: [customerId],
           );
+
+          // Update BUY_X_GET_Y Customer Promo Progress
+          final rewardPromos = await txn.query(
+            'promotions',
+            where: "is_active = 1 AND promo_type = 'BUY_X_GET_Y'",
+          );
+          for (final rp in rewardPromos) {
+            final promo = PromotionModel.fromMap(rp);
+            if (promo.targetProductId == null || promo.requiredCount <= 0) continue;
+
+            int claimedUnits = 0;
+            int boughtTargetUnits = 0;
+
+            for (final item in processedItems) {
+              final isRewardItem = item.unitPrice == 0 &&
+                  ((item.notes != null && item.notes!.contains('[REWARD:${promo.id}]')) ||
+                   item.productId == promo.rewardProductId);
+              if (isRewardItem) {
+                claimedUnits += item.quantity;
+              } else if (item.productId == promo.targetProductId && item.unitPrice > 0) {
+                boughtTargetUnits += item.quantity;
+              }
+            }
+
+            if (claimedUnits > 0 || boughtTargetUnits > 0) {
+              final progRows = await txn.query(
+                'customer_promo_progress',
+                where: 'customer_id = ? AND promo_id = ?',
+                whereArgs: [customerId, promo.id],
+              );
+              int currentCount = progRows.isNotEmpty ? (progRows.first['purchase_count'] as num? ?? 0).toInt() : 0;
+              int totalClaimed = progRows.isNotEmpty ? (progRows.first['claimed_count'] as num? ?? 0).toInt() : 0;
+
+              if (claimedUnits > 0) {
+                currentCount -= (promo.requiredCount * claimedUnits);
+                if (currentCount < 0) currentCount = 0;
+                totalClaimed += claimedUnits;
+              }
+              currentCount += boughtTargetUnits;
+
+              if (progRows.isEmpty) {
+                await txn.insert('customer_promo_progress', {
+                  'id': IdGenerator.generateId(prefix: 'cprog'),
+                  'customer_id': customerId,
+                  'promo_id': promo.id,
+                  'purchase_count': currentCount,
+                  'claimed_count': totalClaimed,
+                  'updated_at': now,
+                });
+              } else {
+                await txn.update(
+                  'customer_promo_progress',
+                  {
+                    'purchase_count': currentCount,
+                    'claimed_count': totalClaimed,
+                    'updated_at': now,
+                  },
+                  where: 'customer_id = ? AND promo_id = ?',
+                  whereArgs: [customerId, promo.id],
+                );
+              }
+            }
+          }
         }
       }
 

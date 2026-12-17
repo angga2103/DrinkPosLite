@@ -43,6 +43,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   List<CategoryModel> _categories = [];
   List<ProductModel> _products = [];
   List<IngredientModel> _lowStockIngredients = [];
+  List<CustomerPromoEligibility> _eligibleRewards = [];
   String _selectedCategoryId = 'ALL';
   String _searchQuery = '';
   bool _isLoading = true;
@@ -138,6 +139,58 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         _lowStockIngredients = lowIngs;
         _isLoading = false;
       });
+      final selectedCust = ref.read(cartProvider).selectedCustomer;
+      await _loadEligibleRewards(selectedCust?.id);
+    }
+  }
+
+  Future<void> _loadEligibleRewards(String? customerId) async {
+    if (customerId == null || customerId.isEmpty || customerId == 'cust_default') {
+      if (mounted) setState(() => _eligibleRewards = []);
+      return;
+    }
+    final list = await _posRepo.getEligibleCustomerRewards(customerId);
+    if (mounted) {
+      setState(() {
+        _eligibleRewards = list.where((e) => e.isEligible).toList();
+      });
+    }
+  }
+
+  void _claimCustomerReward(CustomerPromoEligibility eligibility) {
+    final promo = eligibility.promo;
+    final rewardId = promo.rewardProductId;
+    if (rewardId == null) return;
+
+    final rewardProduct = _products.firstWhere(
+      (p) => p.id == rewardId,
+      orElse: () => ProductModel(
+        id: rewardId,
+        name: promo.rewardProductName ?? 'Produk Hadiah',
+        categoryId: '',
+        basePrice: 0,
+      ),
+    );
+
+    final rewardItem = CartItem(
+      productId: rewardProduct.id,
+      productName: '${rewardProduct.name} (GRATIS)',
+      variantId: rewardProduct.defaultVariant?.id,
+      variantName: rewardProduct.defaultVariant?.name,
+      quantity: 1,
+      unitPrice: 0.0,
+      notes: 'Reward Promo: ${promo.name} [REWARD:${promo.id}]',
+    );
+
+    ref.read(cartProvider.notifier).addItem(rewardItem);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Hadiah gratis "${rewardProduct.name}" ditambahkan ke keranjang!'),
+          backgroundColor: AppColors.success,
+          duration: const Duration(seconds: 2),
+        ),
+      );
     }
   }
 
@@ -316,6 +369,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         onCustomerSelected: (cust) {
           ref.read(cartProvider.notifier).setCustomer(cust);
           Navigator.of(ctx).pop();
+          _loadEligibleRewards(cust.id);
         },
       ),
     );
@@ -479,6 +533,40 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             ),
           ),
           const Divider(height: 1),
+
+          // Eligible Customer Reward Auto-Notification Banner
+          if (_eligibleRewards.isNotEmpty)
+            for (final elig in _eligibleRewards)
+              if (!cart.items.any((i) => i.notes?.contains('[REWARD:${elig.promo.id}]') ?? false))
+                Container(
+                  color: AppColors.secondaryContainer.withValues(alpha: 0.45),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.card_giftcard_rounded, color: AppColors.secondary, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Gratis 1x ${elig.promo.rewardProductName ?? "Produk"} (${elig.promo.name})',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.secondary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => _claimCustomerReward(elig),
+                        child: const Text('Klaim', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                ),
 
           // Low Stock Alert Banner (if any)
           if (_lowStockIngredients.isNotEmpty)
@@ -902,27 +990,56 @@ class _CartBottomSheetContent extends ConsumerWidget {
               if (promos.isEmpty) return const SizedBox.shrink();
 
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Promo Diskon:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                    if (cart.selectedPromotion != null)
-                      Chip(
-                        label: Text('${cart.selectedPromotion!.name} (-${CurrencyFormatter.format(cart.discountAmount)})'),
-                        onDeleted: () => ref.read(cartProvider.notifier).removePromotion(),
-                        backgroundColor: AppColors.secondaryContainer,
+                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                child: cart.selectedPromotion != null
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondaryContainer.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.secondary.withValues(alpha: 0.35)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.local_offer_rounded, size: 16, color: AppColors.secondary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                cart.selectedPromotion!.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '-${CurrencyFormatter.format(cart.discountAmount)}',
+                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.danger),
+                            ),
+                            const SizedBox(width: 4),
+                            InkWell(
+                              onTap: () => ref.read(cartProvider.notifier).removePromotion(),
+                              borderRadius: BorderRadius.circular(12),
+                              child: const Padding(
+                                padding: EdgeInsets.all(2),
+                                child: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
+                              ),
+                            ),
+                          ],
+                        ),
                       )
-                    else
-                      TextButton.icon(
-                        icon: const Icon(Icons.discount_outlined, size: 16),
-                        label: const Text('Pilih Promo'),
-                        onPressed: () {
-                          _showPromoPicker(context, ref, promos, cart.subtotal);
-                        },
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Promo Diskon:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          TextButton.icon(
+                            icon: const Icon(Icons.discount_outlined, size: 16),
+                            label: const Text('Pilih Promo'),
+                            onPressed: () {
+                              _showPromoPicker(context, ref, promos, cart.subtotal);
+                            },
+                          ),
+                        ],
                       ),
-                  ],
-                ),
               );
             },
           ),

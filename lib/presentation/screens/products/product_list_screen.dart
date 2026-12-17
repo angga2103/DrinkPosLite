@@ -9,6 +9,7 @@ import '../../widgets/confirmation_dialog.dart';
 import '../../widgets/empty_state_view.dart';
 import '../modifiers/modifier_management_screen.dart';
 import 'product_form_screen.dart';
+import 'promo_management_screen.dart';
 
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
@@ -69,6 +70,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
       title: 'Kelola Produk & Menu',
       currentRoute: '/products',
       actions: [
+        IconButton(
+          icon: const Icon(Icons.local_offer_outlined),
+          tooltip: 'Kelola Promo',
+          onPressed: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => const PromoManagementScreen()),
+            );
+          },
+        ),
         IconButton(
           icon: const Icon(Icons.tune),
           tooltip: 'Kelola Level & Topping',

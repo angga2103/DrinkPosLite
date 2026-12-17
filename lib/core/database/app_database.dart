@@ -126,6 +126,36 @@ class AppDatabase {
           await db.execute('CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers (phone);');
           await db.execute("INSERT OR IGNORE INTO customers (id, name, phone, stamps, total_visits, created_at) VALUES ('cust_default', 'Umum (Default)', '', 0, 0, datetime('now'));");
         } catch (_) {}
+        try {
+          await db.execute('ALTER TABLE promotions ADD COLUMN target_product_id TEXT;');
+        } catch (_) {}
+        try {
+          await db.execute('ALTER TABLE promotions ADD COLUMN target_product_name TEXT;');
+        } catch (_) {}
+        try {
+          await db.execute('ALTER TABLE promotions ADD COLUMN required_count INTEGER DEFAULT 0;');
+        } catch (_) {}
+        try {
+          await db.execute('ALTER TABLE promotions ADD COLUMN reward_product_id TEXT;');
+        } catch (_) {}
+        try {
+          await db.execute('ALTER TABLE promotions ADD COLUMN reward_product_name TEXT;');
+        } catch (_) {}
+        try {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS customer_promo_progress (
+              id TEXT PRIMARY KEY,
+              customer_id TEXT NOT NULL,
+              promo_id TEXT NOT NULL,
+              purchase_count INTEGER DEFAULT 0,
+              claimed_count INTEGER DEFAULT 0,
+              updated_at TEXT NOT NULL,
+              UNIQUE (customer_id, promo_id),
+              FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+              FOREIGN KEY (promo_id) REFERENCES promotions (id) ON DELETE CASCADE
+            );
+          ''');
+        } catch (_) {}
       },
       onCreate: (db, version) async {
         final batch = db.batch();
